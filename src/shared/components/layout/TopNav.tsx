@@ -1,80 +1,107 @@
-import { NavLink } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Search, Settings, CircleUser } from 'lucide-react';
 import { topics } from '@/shared/utils/topics';
 import { Button } from '@/shared/components/ui/button';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/components/ui/select';
+  CommandDialog,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+} from '@/shared/components/ui/command';
 
-const categoryKeys = Object.keys(topics);
+export function TopNav() {
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
 
-interface TopNavProps {
-  onToggleSidebar: () => void;
-}
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setOpen((prev) => !prev);
+      }
+    };
+    document.addEventListener('keydown', down);
+    return () => document.removeEventListener('keydown', down);
+  }, []);
 
-export function TopNav({ onToggleSidebar }: TopNavProps) {
+  const handleSelect = (path: string) => {
+    setOpen(false);
+    navigate(path);
+  };
+
+  const allAlgorithms = Object.values(topics).flatMap((topic) =>
+    topic.algorithms.map((algo) => ({ ...algo, topicLabel: topic.label }))
+  );
+
   return (
-    <header className="h-12 border-b border-border bg-sidebar flex items-center px-4 gap-2 shrink-0">
-      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onToggleSidebar}>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <line x1="3" y1="6" x2="21" y2="6" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="18" x2="21" y2="18" />
-        </svg>
-      </Button>
-      <span className="font-semibold text-sm mr-4 whitespace-nowrap">AlgoViz</span>
-      <nav className="flex items-center gap-1 overflow-x-auto text-xs">
-        {categoryKeys.map((key) => (
-          <NavLink
-            key={key}
-            to={topics[key as keyof typeof topics].algorithms[0]?.path ?? topics[key as keyof typeof topics].path}
-            className={({ isActive }) =>
-              `px-2 py-1 rounded-md whitespace-nowrap transition-colors ${
-                isActive
-                  ? 'bg-primary/10 text-primary font-medium'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-              }`
-            }
-            title={topics[key as keyof typeof topics].description}
-          >
-            {topics[key as keyof typeof topics].label}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="ml-auto flex items-center gap-2">
-        <Select
-          value={''}
-          onValueChange={(url: string) => {
-            if (url) window.location.hash = url;
-          }}
-        >
-          <SelectTrigger className="w-[160px] h-7 text-xs">
-            <SelectValue placeholder="Jump to algorithm..." />
-          </SelectTrigger>
-          <SelectContent>
-            {categoryKeys.map((key) =>
-              topics[key as keyof typeof topics].algorithms.map((algo) => (
-                <SelectItem key={algo.id} value={algo.path}>
-                  {algo.name}
-                </SelectItem>
-              ))
-            )}
-          </SelectContent>
-        </Select>
+    <header className="h-12 w-full border-b border-border bg-sidebar flex items-center px-4 gap-4 shrink-0">
+      <div className="leading-tight shrink-0">
+        <h1 className="text-sm font-semibold tracking-tight">AlgoViz</h1>
+        <p className="text-[10px] text-muted-foreground">Algorithm Design & Analysis</p>
       </div>
+
+      <div className="flex-1 max-w-md mx-auto">
+        <Button
+          variant="outline"
+          className="w-full justify-start text-muted-foreground h-8 px-3"
+          onClick={() => setOpen(true)}
+        >
+          <Search className="mr-2 h-4 w-4" />
+          <span className="text-sm">Search topics and algorithms...</span>
+          <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+            <span className="text-xs">⌘</span>K
+          </kbd>
+        </Button>
+      </div>
+
+      <div className="flex items-center gap-2 shrink-0">
+        <Button variant="ghost" size="icon" className="h-8 w-8">
+          <Settings className="h-4 w-4" />
+        </Button>
+        <Button variant="ghost" size="icon" className="h-8 w-8">
+          <CircleUser className="h-4 w-4" />
+        </Button>
+      </div>
+
+      <CommandDialog open={open} onOpenChange={setOpen}>
+        <CommandInput placeholder="Search topics and algorithms..." />
+        <CommandList>
+          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandGroup heading="Topics">
+            {Object.values(topics).map((topic) => (
+              <CommandItem
+                key={topic.id}
+                value={topic.label}
+                onSelect={() => handleSelect(topic.path)}
+              >
+                <span>{topic.label}</span>
+                <span className="ml-auto text-xs text-muted-foreground">
+                  {topic.algorithms.length} algos
+                </span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+          {allAlgorithms.length > 0 && (
+            <CommandGroup heading="Algorithms">
+              {allAlgorithms.map((algo) => (
+                <CommandItem
+                  key={algo.id}
+                  value={algo.name}
+                  onSelect={() => handleSelect(algo.path)}
+                >
+                  <span>{algo.name}</span>
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    {algo.topicLabel}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
+        </CommandList>
+      </CommandDialog>
     </header>
   );
 }

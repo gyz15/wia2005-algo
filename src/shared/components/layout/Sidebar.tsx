@@ -11,7 +11,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ open }: SidebarProps) {
-  const [openTopics, setOpenTopics] = useState<Set<string>>(new Set(['sorting']));
+  const [openTopics, setOpenTopics] = useState<Set<string>>(new Set(['complexity', 'sorting']));
 
   const toggleTopic = (id: string) => {
     setOpenTopics((prev) => {
@@ -25,16 +25,10 @@ export function Sidebar({ open }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'border-r border-border bg-sidebar h-screen flex flex-col shrink-0 transition-all duration-200',
+        'border-r border-border bg-sidebar h-full flex flex-col shrink-0 transition-all duration-200',
         open ? 'w-64' : 'w-0 border-r-0 overflow-hidden'
       )}
     >
-      <div className="h-12 flex items-center px-4 border-b border-border shrink-0">
-        <div className="leading-tight">
-          <h1 className="text-sm font-semibold tracking-tight">AlgoViz</h1>
-          <p className="text-[10px] text-muted-foreground">Algorithm Design & Analysis</p>
-        </div>
-      </div>
       <ScrollArea className="flex-1 min-h-0">
         <nav className="p-2">
           {Object.values(topics).map((topic) => (
@@ -55,6 +49,22 @@ export function Sidebar({ open }: SidebarProps) {
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <div className="ml-6 space-y-0.5 mb-2">
+                  {topic.infoPages?.map((page) => (
+                    <NavLink
+                      key={page.id}
+                      to={page.path}
+                      className={({ isActive }) =>
+                        cn(
+                          'block px-3 py-1.5 text-sm rounded-md transition-colors',
+                          isActive
+                            ? 'bg-primary/10 text-primary font-medium'
+                            : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                        )
+                      }
+                    >
+                      {page.title}
+                    </NavLink>
+                  ))}
                   {topic.algorithms.map((algo) => (
                     <NavLink
                       key={algo.id}
@@ -71,7 +81,7 @@ export function Sidebar({ open }: SidebarProps) {
                       {algo.name}
                     </NavLink>
                   ))}
-                  {topic.algorithms.length === 0 && (
+                  {!topic.infoPages?.length && topic.algorithms.length === 0 && (
                     <>
                       {Array.from({ length: 5 }, (_, i) => (
                         <span

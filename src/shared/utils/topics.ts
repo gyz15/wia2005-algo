@@ -7,6 +7,13 @@ export const topics: Record<TopicId, Topic> = {
     description: 'Big O, Θ, Ω, amortized analysis, recurrence relations',
     path: '/complexity',
     algorithms: [],
+    infoPages: [
+      { id: 'what-is-algorithm', title: 'What is an Algorithm?', description: 'Definition, properties, and why study algorithms', path: '/complexity/what-is-algorithm' },
+      { id: 'growth-of-functions', title: 'Growth of Functions', description: 'Rate of growth and time function characteristics', path: '/complexity/growth-of-functions' },
+      { id: 'asymptotic-notation', title: 'Asymptotic Notation', description: 'Big-O, Big-Ω, Big-Θ with formal proofs', path: '/complexity/asymptotic-notation' },
+      { id: 'case-analysis', title: 'Case Analysis', description: 'Best, average, and worst-case running time', path: '/complexity/case-analysis' },
+      { id: 'iterative-analysis', title: 'Iterative Analysis', description: '13 examples of analyzing iterative algorithms', path: '/complexity/iterative-analysis' },
+    ],
   },
   sorting: {
     id: 'sorting',

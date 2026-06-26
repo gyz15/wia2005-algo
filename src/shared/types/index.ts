@@ -18,6 +18,14 @@ export interface Topic {
   description: string;
   path: string;
   algorithms: AlgorithmMeta[];
+  infoPages?: InfoPageMeta[];
+}
+
+export interface InfoPageMeta {
+  id: string;
+  title: string;
+  description: string;
+  path: string;
 }
 
 export interface AlgorithmMeta {

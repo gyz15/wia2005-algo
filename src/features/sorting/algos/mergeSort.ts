@@ -1,16 +1,18 @@
 import type { AnimationStep, AlgorithmModule } from '@/shared/types';
+import { getCanvasTheme } from '@/shared/utils/theme';
 
 type SortInput = number[];
 type SortState = { array: number[]; aux?: number[]; lo?: number; hi?: number; mid?: number };
 
 function* mergeSort(input: SortInput): Generator<AnimationStep<SortState>> {
+  const theme = getCanvasTheme();
   const arr = [...input];
   const aux = [...arr];
-  yield* mergeSortImpl(arr, aux, 0, arr.length - 1);
+  yield* mergeSortImpl(arr, aux, 0, arr.length - 1, theme);
   yield {
     data: { array: [...arr] },
     highlights: [
-      { elements: Array.from({ length: arr.length }, (_, i) => i), color: '#3b82f6', label: 'Sorted' },
+      { elements: Array.from({ length: arr.length }, (_, i) => i), color: theme.barSorted, label: 'Sorted' },
     ],
     description: 'Array fully sorted',
     pseudoLine: 0,
@@ -21,7 +23,8 @@ function* mergeSortImpl(
   arr: number[],
   aux: number[],
   lo: number,
-  hi: number
+  hi: number,
+  theme: ReturnType<typeof getCanvasTheme>
 ): Generator<AnimationStep<SortState>> {
   if (lo >= hi) return;
 
@@ -30,15 +33,15 @@ function* mergeSortImpl(
   yield {
     data: { array: [...arr], lo, hi, mid },
     highlights: [
-      { elements: Array.from({ length: hi - lo + 1 }, (_, i) => lo + i), color: '#f59e0b', label: 'Dividing' },
+      { elements: Array.from({ length: hi - lo + 1 }, (_, i) => lo + i), color: theme.barCompare, label: 'Dividing' },
     ],
     description: `Dividing range [${lo}, ${hi}] at mid = ${mid}`,
     pseudoLine: 0,
   };
 
-  yield* mergeSortImpl(arr, aux, lo, mid);
-  yield* mergeSortImpl(arr, aux, mid + 1, hi);
-  yield* merge(arr, aux, lo, mid, hi);
+  yield* mergeSortImpl(arr, aux, lo, mid, theme);
+  yield* mergeSortImpl(arr, aux, mid + 1, hi, theme);
+  yield* merge(arr, aux, lo, mid, hi, theme);
 }
 
 function* merge(
@@ -46,7 +49,8 @@ function* merge(
   aux: number[],
   lo: number,
   mid: number,
-  hi: number
+  hi: number,
+  theme: ReturnType<typeof getCanvasTheme>
 ): Generator<AnimationStep<SortState>> {
   for (let k = lo; k <= hi; k++) {
     aux[k] = arr[k];
@@ -55,7 +59,7 @@ function* merge(
   yield {
     data: { array: [...arr], aux: [...aux], lo, mid, hi },
     highlights: [
-      { elements: Array.from({ length: hi - lo + 1 }, (_, i) => lo + i), color: '#f59e0b', label: 'Merging' },
+      { elements: Array.from({ length: hi - lo + 1 }, (_, i) => lo + i), color: theme.barCompare, label: 'Merging' },
     ],
     description: `Merging ranges [${lo}, ${mid}] and [${mid + 1}, ${hi}]`,
     pseudoLine: 2,
@@ -78,7 +82,7 @@ function* merge(
     yield {
       data: { array: [...arr], aux: [...aux], lo, mid, hi },
       highlights: [
-        { elements: [k], color: '#22c55e', label: 'Merged' },
+        { elements: [k], color: theme.barSwap, label: 'Merged' },
       ],
       description: `Placed ${arr[k]} at position ${k}`,
       pseudoLine: 5,

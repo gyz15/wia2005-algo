@@ -1,4 +1,5 @@
 import type { AnimationStep, AlgorithmModule } from '@/shared/types';
+import { getCanvasTheme } from '@/shared/utils/theme';
 
 type SortInput = number[];
 type SortState = {
@@ -10,12 +11,13 @@ type SortState = {
 };
 
 function* quickSort(input: SortInput): Generator<AnimationStep<SortState>> {
+  const theme = getCanvasTheme();
   const arr = [...input];
-  yield* quickSortImpl(arr, 0, arr.length - 1);
+  yield* quickSortImpl(arr, 0, arr.length - 1, theme);
   yield {
     data: { array: [...arr] },
     highlights: [
-      { elements: Array.from({ length: arr.length }, (_, i) => i), color: '#3b82f6', label: 'Sorted' },
+      { elements: Array.from({ length: arr.length }, (_, i) => i), color: theme.barSorted, label: 'Sorted' },
     ],
     description: 'Array fully sorted',
     pseudoLine: 0,
@@ -25,11 +27,12 @@ function* quickSort(input: SortInput): Generator<AnimationStep<SortState>> {
 function* quickSortImpl(
   arr: number[],
   lo: number,
-  hi: number
+  hi: number,
+  theme: ReturnType<typeof getCanvasTheme>
 ): Generator<AnimationStep<SortState>> {
   if (lo >= hi) return;
 
-  const pivotGen = partition(arr, lo, hi);
+  const pivotGen = partition(arr, lo, hi, theme);
   let result = pivotGen.next();
 
   while (!result.done) {
@@ -39,14 +42,15 @@ function* quickSortImpl(
 
   const pivotIdx = result.value;
 
-  yield* quickSortImpl(arr, lo, pivotIdx - 1);
-  yield* quickSortImpl(arr, pivotIdx + 1, hi);
+  yield* quickSortImpl(arr, lo, pivotIdx - 1, theme);
+  yield* quickSortImpl(arr, pivotIdx + 1, hi, theme);
 }
 
 function* partition(
   arr: number[],
   lo: number,
-  hi: number
+  hi: number,
+  theme: ReturnType<typeof getCanvasTheme>
 ): Generator<AnimationStep<SortState>, number> {
   const pivot = arr[hi];
   let i = lo - 1;
@@ -54,7 +58,7 @@ function* partition(
   yield {
     data: { array: [...arr], lo, hi, pivotValue: pivot, pivotIdx: hi },
     highlights: [
-      { elements: [hi], color: '#3b82f6', label: `Pivot = ${pivot}` },
+      { elements: [hi], color: theme.barSorted, label: `Pivot = ${pivot}` },
     ],
     description: `Chose pivot = ${pivot} at index ${hi}`,
     pseudoLine: 0,
@@ -64,8 +68,8 @@ function* partition(
     yield {
       data: { array: [...arr], lo, hi, pivotValue: pivot, pivotIdx: hi },
       highlights: [
-        { elements: [j, hi], color: '#f59e0b', label: 'Comparing' },
-        ...(i >= lo ? [{ elements: [i], color: '#a855f7', label: 'Partition boundary' }] : []),
+        { elements: [j, hi], color: theme.barCompare, label: 'Comparing' },
+        ...(i >= lo ? [{ elements: [i], color: theme.barPivot, label: 'Partition boundary' }] : []),
       ],
       description: `Comparing arr[${j}]=${arr[j]} with pivot = ${pivot}`,
       pseudoLine: 2,
@@ -78,7 +82,7 @@ function* partition(
         yield {
           data: { array: [...arr], lo, hi, pivotValue: pivot, pivotIdx: hi },
           highlights: [
-            { elements: [i, j], color: '#22c55e', label: 'Swapped' },
+            { elements: [i, j], color: theme.barSwap, label: 'Swapped' },
           ],
           description: `Swapped arr[${i}]=${arr[i]} and arr[${j}]=${arr[j]}`,
           pseudoLine: 3,
@@ -92,7 +96,7 @@ function* partition(
   yield {
     data: { array: [...arr], lo, hi, pivotIdx: i + 1, pivotValue: pivot },
     highlights: [
-      { elements: [i + 1], color: '#22c55e', label: 'Pivot placed' },
+      { elements: [i + 1], color: theme.barSwap, label: 'Pivot placed' },
     ],
     description: `Pivot ${pivot} placed at final position ${i + 1}`,
     pseudoLine: 6,

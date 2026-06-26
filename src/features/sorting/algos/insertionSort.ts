@@ -1,11 +1,12 @@
 import type { AnimationStep, AlgorithmModule } from '@/shared/types';
+import { getCanvasTheme } from '@/shared/utils/theme';
 
 type SortInput = number[];
 type SortState = number[];
 
 function* insertionSort(input: SortInput): Generator<AnimationStep<SortState>> {
+  const theme = getCanvasTheme();
   const arr = [...input];
-  console.log(arr);
   const n = arr.length;
 
   for (let i = 1; i < n; i++) {
@@ -15,7 +16,7 @@ function* insertionSort(input: SortInput): Generator<AnimationStep<SortState>> {
     yield {
       data: [...arr],
       highlights: [
-        { elements: [i], color: '#f59e0b', label: 'Key' },
+        { elements: [i], color: theme.barCompare, label: 'Key' },
       ],
       description: `Picked key = ${key} at index ${i}`,
       pseudoLine: 1,
@@ -25,8 +26,8 @@ function* insertionSort(input: SortInput): Generator<AnimationStep<SortState>> {
       yield {
         data: [...arr],
         highlights: [
-          { elements: [j, j + 1], color: '#f59e0b', label: 'Shifting' },
-          { elements: [i], color: '#3b82f6', label: 'Key' },
+          { elements: [j, j + 1], color: theme.barCompare, label: 'Shifting' },
+          { elements: [i], color: theme.barSorted, label: 'Key' },
         ],
         description: `Shifting arr[${j}]=${arr[j]} to position ${j + 1}`,
         pseudoLine: 3,
@@ -39,7 +40,7 @@ function* insertionSort(input: SortInput): Generator<AnimationStep<SortState>> {
     yield {
       data: [...arr],
       highlights: [
-        { elements: [j + 1], color: '#22c55e', label: 'Inserted' },
+        { elements: [j + 1], color: theme.barSwap, label: 'Inserted' },
       ],
       description: `Inserted key = ${key} at position ${j + 1}`,
       pseudoLine: 5,

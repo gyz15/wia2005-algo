@@ -1,9 +1,11 @@
 import type { AnimationStep, AlgorithmModule } from '@/shared/types';
+import { getCanvasTheme } from '@/shared/utils/theme';
 
 type SortInput = number[];
 type SortState = number[];
 
 function* bubbleSort(input: SortInput): Generator<AnimationStep<SortState>> {
+  const theme = getCanvasTheme();
   const arr = [...input];
   const n = arr.length;
 
@@ -12,7 +14,7 @@ function* bubbleSort(input: SortInput): Generator<AnimationStep<SortState>> {
       yield {
         data: [...arr],
         highlights: [
-          { elements: [j, j + 1], color: '#f59e0b', label: 'Comparing' },
+          { elements: [j, j + 1], color: theme.barCompare, label: 'Comparing' },
         ],
         description: `Comparing arr[${j}]=${arr[j]} and arr[${j + 1}]=${arr[j + 1]}`,
         pseudoLine: 3,
@@ -23,7 +25,7 @@ function* bubbleSort(input: SortInput): Generator<AnimationStep<SortState>> {
         yield {
           data: [...arr],
           highlights: [
-            { elements: [j, j + 1], color: '#22c55e', label: 'Swapped' },
+            { elements: [j, j + 1], color: theme.barSwap, label: 'Swapped' },
           ],
           description: `Swapped ${arr[j]} and ${arr[j + 1]}`,
           pseudoLine: 4,
@@ -34,7 +36,7 @@ function* bubbleSort(input: SortInput): Generator<AnimationStep<SortState>> {
     yield {
       data: [...arr],
       highlights: [
-        { elements: [n - i - 1], color: '#3b82f6', label: 'Sorted' },
+        { elements: [n - i - 1], color: theme.barSorted, label: 'Sorted' },
       ],
       description: `Element ${arr[n - i - 1]} is now in correct position`,
       pseudoLine: 6,

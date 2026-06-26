@@ -1,9 +1,11 @@
 import type { AnimationStep, AlgorithmModule } from '@/shared/types';
+import { getCanvasTheme } from '@/shared/utils/theme';
 
 type SortInput = number[];
 type SortState = number[];
 
 function* selectionSort(input: SortInput): Generator<AnimationStep<SortState>> {
+  const theme = getCanvasTheme();
   const arr = [...input];
   const n = arr.length;
 
@@ -13,7 +15,7 @@ function* selectionSort(input: SortInput): Generator<AnimationStep<SortState>> {
     yield {
       data: [...arr],
       highlights: [
-        { elements: [i], color: '#3b82f6', label: 'Position' },
+        { elements: [i], color: theme.barSorted, label: 'Position' },
       ],
       description: `Finding minimum for position ${i}`,
       pseudoLine: 1,
@@ -23,8 +25,8 @@ function* selectionSort(input: SortInput): Generator<AnimationStep<SortState>> {
       yield {
         data: [...arr],
         highlights: [
-          { elements: [j], color: '#f59e0b', label: 'Checking' },
-          { elements: [minIdx], color: '#22c55e', label: 'Current min' },
+          { elements: [j], color: theme.barCompare, label: 'Checking' },
+          { elements: [minIdx], color: theme.barSwap, label: 'Current min' },
         ],
         description: `Comparing arr[${j}]=${arr[j]} with current min arr[${minIdx}]=${arr[minIdx]}`,
         pseudoLine: 3,
@@ -35,7 +37,7 @@ function* selectionSort(input: SortInput): Generator<AnimationStep<SortState>> {
         yield {
           data: [...arr],
           highlights: [
-            { elements: [minIdx], color: '#22c55e', label: 'New min' },
+            { elements: [minIdx], color: theme.barSwap, label: 'New min' },
           ],
           description: `New minimum found: arr[${minIdx}]=${arr[minIdx]}`,
           pseudoLine: 4,
@@ -48,7 +50,7 @@ function* selectionSort(input: SortInput): Generator<AnimationStep<SortState>> {
       yield {
         data: [...arr],
         highlights: [
-          { elements: [i, minIdx], color: '#a855f7', label: 'Swapped' },
+          { elements: [i, minIdx], color: theme.barPivot, label: 'Swapped' },
         ],
         description: `Swapped arr[${i}]=${arr[i]} and arr[${minIdx}]=${arr[minIdx]}`,
         pseudoLine: 6,

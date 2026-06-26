@@ -1,4 +1,5 @@
 import type { AnimationStep, AlgorithmModule } from '@/shared/types';
+import { getCanvasTheme } from '@/shared/utils/theme';
 
 type SortInput = number[];
 type SortState = {
@@ -8,44 +9,44 @@ type SortState = {
 };
 
 function* heapSort(input: SortInput): Generator<AnimationStep<SortState>> {
+  const theme = getCanvasTheme();
   const arr = [...input];
   const n = arr.length;
 
-  // Build max heap
   for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
-    yield* heapify(arr, n, i);
+    yield* heapify(arr, n, i, theme);
   }
 
   yield {
     data: { array: [...arr], heapSize: n },
     highlights: [
-      { elements: Array.from({ length: n }, (_, i) => i), color: '#a855f7', label: 'Max heap built' },
+      { elements: Array.from({ length: n }, (_, i) => i), color: theme.barPivot, label: 'Max heap built' },
     ],
     description: 'Max heap built',
     pseudoLine: 2,
   };
 
-  // Extract elements
   for (let i = n - 1; i > 0; i--) {
     [arr[0], arr[i]] = [arr[i], arr[0]];
     yield {
       data: { array: [...arr], heapSize: i },
       highlights: [
-        { elements: [0, i], color: '#22c55e', label: 'Swapped root' },
-        { elements: [i], color: '#3b82f6', label: 'Sorted' },
+        { elements: [0, i], color: theme.barSwap, label: 'Swapped root' },
+        { elements: [i], color: theme.barSorted, label: 'Sorted' },
       ],
       description: `Moved max (${arr[i]}) to end, shrinking heap`,
       pseudoLine: 5,
     };
 
-    yield* heapify(arr, i, 0);
+    yield* heapify(arr, i, 0, theme);
   }
 }
 
 function* heapify(
   arr: number[],
   n: number,
-  i: number
+  i: number,
+  theme: ReturnType<typeof getCanvasTheme>
 ): Generator<AnimationStep<SortState>> {
   let largest = i;
   const left = 2 * i + 1;
@@ -54,9 +55,9 @@ function* heapify(
   yield {
     data: { array: [...arr], heapSize: n, heapified: i },
     highlights: [
-      { elements: [i], color: '#f59e0b', label: 'Heapifying' },
-      ...(left < n ? [{ elements: [left], color: '#a855f7', label: 'Left child' }] : []),
-      ...(right < n ? [{ elements: [right], color: '#a855f7', label: 'Right child' }] : []),
+      { elements: [i], color: theme.barCompare, label: 'Heapifying' },
+      ...(left < n ? [{ elements: [left], color: theme.barPivot, label: 'Left child' }] : []),
+      ...(right < n ? [{ elements: [right], color: theme.barPivot, label: 'Right child' }] : []),
     ],
     description: `Heapifying node ${i}: arr[${i}]=${arr[i]}`,
     pseudoLine: 0,
@@ -74,12 +75,12 @@ function* heapify(
     yield {
       data: { array: [...arr], heapSize: n, heapified: i },
       highlights: [
-        { elements: [i, largest], color: '#22c55e', label: 'Swapped' },
+        { elements: [i, largest], color: theme.barSwap, label: 'Swapped' },
       ],
       description: `Swapped arr[${i}]=${arr[i]} with largest child arr[${largest}]=${arr[largest]}`,
       pseudoLine: 0,
     };
-    yield* heapify(arr, n, largest);
+    yield* heapify(arr, n, largest, theme);
   }
 }
 

@@ -4,3 +4,7 @@ export { selectionSortModule } from './selectionSort';
 export { mergeSortModule } from './mergeSort';
 export { quickSortModule } from './quickSort';
 export { heapSortModule } from './heapSort';
+export { countingSortModule } from './countingSort';
+export { radixSortModule } from './radixSort';
+export { bucketSortModule } from './bucketSort';
+export { shellSortModule } from './shellSort';

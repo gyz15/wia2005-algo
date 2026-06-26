@@ -3,6 +3,7 @@ import growthOfFunctions from './02-growth-of-functions.md?raw';
 import asymptoticNotation from './03-asymptotic-notation.md?raw';
 import caseAnalysis from './04-case-analysis.md?raw';
 import iterativeAnalysis from './05-iterative-analysis.md?raw';
+import recurrenceRelations from './06-recurrence-relations.md?raw';
 
 export const contentMap = {
   'what-is-algorithm': {
@@ -24,6 +25,10 @@ export const contentMap = {
   'iterative-analysis': {
     title: 'Analysis of Iterative Algorithms',
     content: iterativeAnalysis,
+  },
+  'recurrence-relations': {
+    title: 'Recurrence Relations & Master Theorem',
+    content: recurrenceRelations,
   },
 } as const;
 

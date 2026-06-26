@@ -4,6 +4,13 @@ import { AppShell } from '@/shared/components/layout/AppShell';
 import { LandingPage } from '@/routes/LandingPage';
 import { TopicPage } from '@/routes/TopicPage';
 import { SortingPage } from '@/features/sorting/SortingPage';
+import { DPPage } from '@/features/dp/DPPage';
+import { HashPage } from '@/features/hashing/HashPage';
+import { GreedyPage } from '@/features/greedy/GreedyPage';
+import { StringMatchingPage } from '@/features/string-matching/StringMatchingPage';
+import { GraphPage } from '@/features/graphs/GraphPage';
+import { SearchPage } from '@/features/searching/SearchPage';
+import { SwarmPage } from '@/features/swarm/SwarmPage';
 import { InfoPage } from '@/features/info/InfoPage';
 import { contentMap, type ContentId } from '@/content';
 
@@ -14,8 +21,15 @@ export default function App() {
         <Routes>
           <Route element={<AppShell />}>
             <Route path="/" element={<LandingPage />} />
-            <Route path="/:topicId" element={<TopicPage />} />
             <Route path="/sorting/:algoId" element={<SortingPage />} />
+            <Route path="/dynamic-programming/:algoId" element={<DPPage />} />
+            <Route path="/hashing/:algoId" element={<HashPage />} />
+            <Route path="/string-matching/:algoId" element={<StringMatchingPage />} />
+            <Route path="/greedy/:algoId" element={<GreedyPage />} />
+            <Route path="/graphs/:algoId" element={<GraphPage />} />
+            <Route path="/searching/:algoId" element={<SearchPage />} />
+            <Route path="/swarm-intelligence/:algoId" element={<SwarmPage />} />
+            <Route path="/:topicId" element={<TopicPage />} />
             <Route path="/:topicId/:contentId" element={<InfoPageWrapper />} />
           </Route>
         </Routes>

@@ -1,6 +1,7 @@
 export type TopicId =
   | 'complexity'
   | 'sorting'
+  | 'hashing'
   | 'searching'
   | 'data-structures'
   | 'divide-conquer'

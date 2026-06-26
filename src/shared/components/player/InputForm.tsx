@@ -44,7 +44,9 @@ export function InputForm({ algorithm }: InputFormProps) {
     algorithm.inputSchema.fields.forEach((field: any) => {
       const val = input[field.key];
       if (Array.isArray(val)) {
-        defaults[field.key] = val.join(', ');
+        defaults[field.key] = typeof val[0] === 'object' && val[0] !== null
+          ? JSON.stringify(val)
+          : val.join(', ');
       } else {
         defaults[field.key] = String(val ?? '');
       }
@@ -65,9 +67,19 @@ export function InputForm({ algorithm }: InputFormProps) {
     algorithm.inputSchema.fields.forEach((field: any) => {
       const raw = formValues[field.key] ?? '';
       switch (field.type) {
-        case 'array':
-          input[field.key] = raw.split(',').map((s: string) => parseFloat(s.trim())).filter((n: number) => !isNaN(n));
+        case 'array': {
+          const trimmed = raw.trim();
+          if (trimmed.startsWith('[')) {
+            try {
+              input[field.key] = JSON.parse(trimmed);
+            } catch {
+              input[field.key] = [];
+            }
+          } else {
+            input[field.key] = raw.split(',').map((s: string) => parseFloat(s.trim())).filter((n: number) => !isNaN(n));
+          }
           break;
+        }
         case 'number':
           input[field.key] = parseFloat(raw);
           break;
